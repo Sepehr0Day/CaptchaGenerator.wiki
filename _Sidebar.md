@@ -6,6 +6,7 @@
 - [[Configuration]]
 - [[Core-API]]
 - [[Supported-CAPTCHAs]]
+- [[All-Examples]]
 - [[Text-and-Media-CAPTCHAs]]
 - [[Logic-CAPTCHAs]]
 - [[Image-CAPTCHAs]]

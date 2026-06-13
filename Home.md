@@ -9,6 +9,8 @@ puzzle, audio and interactive CAPTCHA generators.
 - [[Quick-Start]]
 - [[Configuration]]
 - [[Core-API]]
+- [[Generator-API-Reference]]
+- [[Core-Utilities]]
 - [[Supported-CAPTCHAs]]
 - [[All-Examples]]
 - [[Text-and-Media-CAPTCHAs]]

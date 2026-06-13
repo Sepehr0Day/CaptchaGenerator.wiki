@@ -8,9 +8,22 @@ puzzle, audio and interactive CAPTCHA generators.
 - [[Installation]]
 - [[Quick-Start]]
 - [[Configuration]]
+- [[Core-API]]
 - [[Supported-CAPTCHAs]]
+- [[Text-and-Media-CAPTCHAs]]
+- [[Logic-CAPTCHAs]]
+- [[Image-CAPTCHAs]]
+- [[Selection-CAPTCHAs]]
+- [[Puzzle-CAPTCHAs]]
+- [[Visual-Reasoning-CAPTCHAs]]
 - [[Tkinter-Examples]]
+- [[Web-Integration]]
+- [[Architecture]]
+- [[Creating-a-Generator]]
 - [[Security]]
+- [[Publishing]]
+- [[Migration-to-2.0]]
+- [[FAQ]]
 
 ## Requirements
 
@@ -20,3 +33,5 @@ puzzle, audio and interactive CAPTCHA generators.
 
 Source code and issues are available in the
 [GitHub repository](https://github.com/Sepehr0Day/CaptchaGenerator).
+
+> Answers, coordinates and puzzle solutions are secret server-side state.

@@ -2,61 +2,142 @@
 
 ## MathCaptcha
 
-Creates a plain arithmetic expression.
+Returns a plain expression for applications that render their own UI.
 
-**Returns:** `(expression, integer_answer)`.
+```python
+from CaptchaGenerator import MathCaptcha
 
-Use this when the UI should render the expression itself.
+expression, expected = MathCaptcha().generate()
+print("Question:", expression)
 
-Example: `Examples/CaptchaExamples/MathCaptcha/`
+user_answer = "12"
+try:
+    solved = int(user_answer) == expected
+except ValueError:
+    solved = False
+
+print("Solved:", solved)
+```
 
 ## MathImageCaptcha
 
-Renders an arithmetic expression into an image.
+Renders the arithmetic expression into an image.
 
-**Returns:** `ChallengeResult`.
+```python
+from CaptchaGenerator import CaptchaConfig, MathImageCaptcha
 
-Key parameters: `fonts`, `difficulty`, `style`.
+result = MathImageCaptcha(
+    CaptchaConfig(width=720, height=240, random_seed=42)
+).generate(
+    name_export="math_image",
+    path_export="./output",
+    fonts=[],
+    difficulty="hard",
+    style="wave",
+)
 
-Example: `Examples/CaptchaExamples/MathImageCaptcha/`
+print("Show image:", result.path)
+print("Instruction:", result.prompt)
+
+user_answer = "12"
+solved = user_answer.strip() == str(result.answer)
+print("Solved:", solved)
+```
 
 ## SequenceCaptcha
 
-Creates a valid arithmetic or geometric sequence and asks for the next number.
+Creates a readable arithmetic or geometric sequence.
 
-**Returns:** `ChallengeResult`.
+```python
+from CaptchaGenerator import CaptchaConfig, SequenceCaptcha
 
-Metadata:
+result = SequenceCaptcha(
+    CaptchaConfig(width=900, height=260, random_seed=42)
+).generate(
+    name_export="sequence",
+    path_export="./output",
+    fonts=[],
+    difficulty="hard",
+    style="minimal",
+)
 
-- `sequence`: displayed values
-- `rule`: `arithmetic` or `geometric`
-- `rule_value`: step or ratio
+print("Show image:", result.path)
+print("Instruction:", result.prompt)
 
-Never send rule metadata to an untrusted client.
+user_answer = "729"
+solved = user_answer.strip() == str(result.answer)
+print("Solved:", solved)
 
-Example: `Examples/CaptchaExamples/SequenceCaptcha/`
+# Keep these fields server-side because they reveal the rule:
+print(result.metadata["sequence"])
+print(result.metadata["rule"])
+print(result.metadata["rule_value"])
+```
 
 ## LogicChallengeCaptcha
 
-Generates a compact logic question such as comparisons or numeric reasoning.
+Produces a compact visual logic question.
 
-**Returns:** `ChallengeResult`.
+```python
+from CaptchaGenerator import CaptchaConfig, LogicChallengeCaptcha
 
-Key parameters: `fonts`, `difficulty`.
+result = LogicChallengeCaptcha(
+    CaptchaConfig(width=900, height=300, random_seed=42)
+).generate(
+    name_export="logic",
+    path_export="./output",
+    fonts=[],
+    difficulty="medium",
+)
 
-Example: `Examples/CaptchaExamples/LogicChallengeCaptcha/`
+print("Show image:", result.path)
+print("Instruction:", result.prompt)
+
+user_answer = "true"
+solved = user_answer.strip().casefold() == str(result.answer).casefold()
+print("Solved:", solved)
+```
 
 ## CustomQuestionCaptcha
 
-Renders application-defined questions.
+Uses application-defined questions and answers.
 
-Provide one of:
+```python
+from CaptchaGenerator import CaptchaConfig, CustomQuestionCaptcha
 
-- `question` and `answer`
-- `questions=[(question, answer), ...]`
-- `provider=lambda: (question, answer)`
+questions = [
+    ("What is the capital of France?", "Paris"),
+    ("How many days are in a week?", 7),
+    ("Type the word BLUE", "BLUE"),
+]
 
-**Returns:** `ChallengeResult`; metadata includes the question and answer type.
+result = CustomQuestionCaptcha(
+    CaptchaConfig(width=900, height=360, random_seed=42)
+).generate(
+    name_export="custom_question",
+    path_export="./output",
+    questions=questions,
+)
 
-Example: `Examples/CaptchaExamples/CustomQuestionCaptcha/`
+print("Show image:", result.path)
+print("Question:", result.prompt)
+
+user_answer = "Paris"
+solved = user_answer.strip().casefold() == str(result.answer).casefold()
+print("Solved:", solved)
+```
+
+A dynamic provider is also supported:
+
+```python
+def provide_question() -> tuple[str, object]:
+    return "What is 5 + 7?", 12
+
+
+result = CustomQuestionCaptcha().generate(
+    name_export="dynamic",
+    path_export="./output",
+    provider=provide_question,
+)
+```
 

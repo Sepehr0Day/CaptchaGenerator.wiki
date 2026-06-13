@@ -2,48 +2,120 @@
 
 ## ClickPointCaptcha
 
-Asks the user to click the center of a target shape.
-
-**Returns:** `ChallengeResult`; answer is `(x, y)`.
-
-Verify with Euclidean distance using `metadata["tolerance"]`.
+The client clicks a point; the server compares it with the hidden target
+coordinate.
 
 ```python
-solved = (
-    (user_x - target_x) ** 2 + (user_y - target_y) ** 2
-    <= tolerance ** 2
+from CaptchaGenerator import CaptchaConfig, ClickPointCaptcha
+
+result = ClickPointCaptcha(
+    CaptchaConfig(width=720, height=420, random_seed=42)
+).generate(
+    name_export="click_point",
+    path_export="./output",
+    target="circle",
 )
+
+print("Show image:", result.path)
+print("Instruction:", result.prompt)
+
+# Coordinates received from the user's click.
+user_x, user_y = 340, 180
+target_x, target_y = result.answer
+tolerance = result.metadata["tolerance"]
+
+distance_squared = (user_x - target_x) ** 2 + (user_y - target_y) ** 2
+solved = distance_squared <= tolerance ** 2
+print("Solved:", solved)
 ```
 
-Example: `Examples/CaptchaExamples/ClickPointCaptcha/`
+Keep the target coordinate and tolerance on the server.
 
 ## OddOneOutCaptcha
 
-Displays a grid where one shape differs.
+The user selects the different item in a shape grid.
 
-**Returns:** `ChallengeResult`; answer is a zero-based item index.
+```python
+from CaptchaGenerator import CaptchaConfig, OddOneOutCaptcha
 
-Metadata provides `rows`, `columns` and `answer_is_zero_based`.
+result = OddOneOutCaptcha(
+    CaptchaConfig(width=720, height=420, random_seed=42)
+).generate(
+    name_export="odd_one_out",
+    path_export="./output",
+    difficulty="hard",
+)
 
-Example: `Examples/CaptchaExamples/OddOneOutCaptcha/`
+print("Show image:", result.path)
+print("Rows:", result.metadata["rows"])
+print("Columns:", result.metadata["columns"])
+
+# Convert a clicked row and column to a zero-based index.
+clicked_row = 2
+clicked_column = 1
+columns = result.metadata["columns"]
+selected_index = clicked_row * columns + clicked_column
+
+solved = selected_index == result.answer
+print("Solved:", solved)
+```
+
+When reproducing the Tkinter UI, use the same `grid_positions` centers as the
+generator instead of dividing the full image into equal rectangles.
 
 ## ShapeCountCaptcha
 
-Asks how many instances of a target shape are visible.
+The user counts a requested shape.
 
-**Returns:** `ChallengeResult`; answer is an integer count.
+```python
+from CaptchaGenerator import CaptchaConfig, ShapeCountCaptcha
 
-Metadata includes `target` and `total_shapes`.
+result = ShapeCountCaptcha(
+    CaptchaConfig(width=720, height=420, random_seed=42)
+).generate(
+    name_export="shape_count",
+    path_export="./output",
+    fonts=[],
+    difficulty="hard",
+)
 
-Example: `Examples/CaptchaExamples/ShapeCountCaptcha/`
+print("Show image:", result.path)
+print("Question:", result.prompt)
+
+user_count = "5"
+try:
+    solved = int(user_count) == result.answer
+except ValueError:
+    solved = False
+
+print("Solved:", solved)
+```
+
+`metadata["target"]` and `metadata["total_shapes"]` are useful for trusted
+logging but should not be returned blindly to clients.
 
 ## ColorChallengeCaptcha
 
-Stroop-style challenge asking for ink color instead of the written word.
+The answer is the text's ink color, not the written color name.
 
-**Returns:** `ChallengeResult`; answer is the ink color name.
+```python
+from CaptchaGenerator import CaptchaConfig, ColorChallengeCaptcha
 
-Metadata includes `word` and `ink_color`; keep `ink_color` server-side.
+result = ColorChallengeCaptcha(
+    CaptchaConfig(width=720, height=300, random_seed=42)
+).generate(
+    name_export="color_challenge",
+    path_export="./output",
+    fonts=[],
+)
 
-Example: `Examples/CaptchaExamples/ColorChallengeCaptcha/`
+print("Show image:", result.path)
+print("Question:", result.prompt)
+
+user_color = "blue"
+solved = user_color.strip().casefold() == str(result.answer).casefold()
+print("Solved:", solved)
+```
+
+The private metadata contains both the displayed word and ink color.
 
